@@ -1,0 +1,10 @@
+name = "nubira-ai"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[ai]
+binding = "AI"
+
+[[r2_buckets]]
+binding = "NUBIRA_IMAGES"
+bucket_name = "nubira-product-images"

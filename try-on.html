@@ -1,0 +1,325 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Try-On | NUBIRA</title><meta name="description" content="Try NUBIRA streetwear virtually with 4 free AI Virtual Try-On APIs featuring automatic failover.">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Ctext x='16' y='23' font-size='20' font-weight='900' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3EN%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@1,800;1,900&family=Cairo:wght@400;600;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css">
+<script>try{var l=JSON.parse(localStorage.getItem('nb_lang'));if(l==='ar'){document.documentElement.dir='rtl';document.documentElement.lang='ar'}}catch(e){}</script></head>
+<body data-page="ai"><main><div class="wrap nb-try-wrap">
+  <div class="pgh">
+    <div class="crumb"><a href="ai-features.html" data-ar="ميزات الذكاء">AI Features</a> › <span data-ar="التجربة الافتراضية">AI Try-On</span></div>
+    <span class="nb-kicker">NUBIRA / VIRTUAL STUDIO · 4 FREE AI APIS</span>
+    <h1 class="sil" data-ar="جرّب إطلالتك">TRY YOUR LOOK</h1>
+    <p class="nb-try-lead" data-ar="متصل الآن بـ 4 خدمات API مجانية مع تبديل تلقائي فوري لو واحد خلص حده اليومي (WeShopAI · Kolors · Leffa · IDM-VTON).">Connected to 4 free public AI Virtual Try-On APIs with automatic failover whenever a quota limit is reached (WeShopAI · Kolors · Leffa · IDM-VTON).</p>
+  </div>
+
+  <div class="nb-try-layout">
+    <section class="nb-try-controls">
+      <div class="nb-step"><span>01</span><div><h2 data-ar="ارفع صورتك">Upload your photo</h2><p data-ar="صورة واضحة من الأمام وبإضاءة جيدة.">Use a clear, front-facing photo in good light.</p></div></div>
+      <label class="nb-upload" id="drop" for="file">
+        <input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden>
+        <span class="nb-upload-icon">＋</span>
+        <strong id="upload-title" data-ar="اسحب صورتك هنا أو اضغط للاختيار">Drop your photo here or browse</strong>
+        <small>JPG · PNG · WEBP / MAX 8 MB</small>
+        <div id="photo-preview" class="nb-photo-preview"></div>
+      </label>
+
+      <div class="nb-step"><span>02</span><div><h2 data-ar="اختار القطعة">Choose your piece</h2><p data-ar="فلتر حسب القسم أو اختار أي قطعة.">Filter by category or pick any item below.</p></div></div>
+      <div class="nb-cat-pills" id="cat-filter"></div>
+      <div class="nb-product-picker" id="th"></div>
+
+      <div class="nb-step nb-step-last"><span>03</span><div><h2 data-ar="إعدادات الذكاء الاصطناعي">AI Engine Settings</h2><p data-ar="اختر التبديل التلقائي بين الـ 4 خدمات المجانية أو حدد خدمة بنفسك.">Auto-failover tries every free API automatically until one succeeds.</p></div></div>
+      <select id="cat" class="nb-category">
+        <option value="upper_body" data-ar="الجزء العلوي (تيشيرت / هودي / جاكيت / قميص)">Upper body (Tee / Hoodie / Jacket / Shirt)</option>
+        <option value="lower_body" data-ar="الجزء السفلي (بنطلون)">Lower body (Pants)</option>
+        <option value="dresses" data-ar="طقم كامل">Full outfit</option>
+      </select>
+
+      <select id="provider" class="nb-category">
+        <option value="auto" data-ar="تلقائي ذكي — تبديل بين 4 APIs مجانية (الأفضل)">Smart Auto-Failover — All 4 Free APIs (Recommended)</option>
+        <option value="weshop" data-ar="WeShopAI Virtual Try-On (مجاني بدون حد ZeroGPU)">WeShopAI Virtual Try-On (No ZeroGPU Limit)</option>
+        <option value="kolors" data-ar="Kolors Virtual Try-On (مجاني — سيرفر منفصل)">Kolors Virtual Try-On (Separate Free Quota)</option>
+        <option value="leffa" data-ar="Leffa Virtual Try-On (مجاني — دقة عالية)">Leffa Virtual Try-On (ZeroGPU High Quality)</option>
+        <option value="idm" data-ar="IDM-VTON (مجاني — ZeroGPU)">IDM-VTON (ZeroGPU)</option>
+        <option value="custom" data-ar="رابط مخصص (Cloudflare Worker / API)">Custom Endpoint (Cloudflare Worker / API)</option>
+        <option value="demo" data-ar="معاينة فورية بدون انتظار (وضع العرض)">Instant Studio Preview (Offline Demo)</option>
+      </select>
+
+      <details class="nb-api-settings">
+        <summary data-ar="⚙ إعدادات متقدمة (مفتاح Hugging Face مجاني لزيادة الحد)">⚙ Advanced Settings (Optional Free HF Token)</summary>
+        <div class="nb-api-inner">
+          <p data-ar="إذا خلص حد IP المجاني على ZeroGPU، أضف توكن مجاني من حسابك على huggingface.co/settings/tokens للحصول على حصة يومية إضافية خاصة بك (يُحفظ في متصفحك فقط).">Free ZeroGPU Spaces share daily limits per IP. Paste a free Hugging Face token (saved only in your browser) to unlock your own extra daily quota.</p>
+          <input type="password" id="hf-token" class="f" placeholder="hf_xxxxxxxxxxxxxxxxxxxx (optional)">
+          <button type="button" class="btn o sm" id="save-token" data-ar="حفظ التوكن">Save token</button>
+        </div>
+      </details>
+
+      <button class="btn w full nb-generate" id="go" disabled><span data-ar="ابدأ التجربة بالذكاء الاصطناعي">Generate AI Try-On</span><b>↗</b></button>
+      <p class="nb-privacy" data-ar="صورتك لا تُحفظ على أي سيرفر وتُستخدم للطلب الحالي فقط. لا ترفع صوراً حساسة أو خاصة.">Your photo is sent only for this try-on request and never stored by NUBIRA.</p>
+      <div class="nb-mode-note" id="mode"></div>
+    </section>
+
+    <section class="nb-try-result">
+      <div class="nb-result-top">
+        <div><span class="nb-kicker">THE FITTING ROOM</span><h2 data-ar="مساحة المعاينة">Your preview</h2></div>
+        <span class="nb-result-status" id="result-status">READY</span>
+      </div>
+      <div class="nb-result-stage" id="out">
+        <div class="nb-result-placeholder">
+          <div class="nb-hanger">⌁</div>
+          <h3 data-ar="إطلالتك هتظهر هنا">Your look starts here</h3>
+          <p data-ar="ارفع صورة واختار منتج لبدء التجربة الافتراضية.">Upload a photo and select a product to begin.</p>
+        </div>
+      </div>
+      <div class="nb-result-caption"><span>NUBIRA VIRTUAL STUDIO</span><span id="engine-badge">4 FREE APIS READY</span></div>
+    </section>
+  </div>
+</div></main>
+
+<script src="js/config.js"></script><script src="js/app.js"></script>
+<script type="module">
+const {$,$$,tr,PRODUCTS,pn,CFG}=NB;
+const eligible=PRODUCTS.filter(p=>['tshirts','hoodies','jackets','pants','shirts'].includes(p.cat));
+let activeCat='all';
+let photo=null,file=null,sel=NB.byId(NB.q('p'))||eligible[0];
+
+const SPACE_MAP={
+  weshop:'WeShopAI/WeShopAI-Virtual-Try-On',
+  kolors:'Kwai-Kolors/Kolors-Virtual-Try-On',
+  leffa:'franciszzj/Leffa',
+  idm:'yisol/IDM-VTON'
+};
+
+const tokenInput=$('#hf-token');
+tokenInput.value=localStorage.getItem('nb_hf_token')||'';
+$('#save-token').onclick=()=>{
+  const v=tokenInput.value.trim();
+  if(v) localStorage.setItem('nb_hf_token',v); else localStorage.removeItem('nb_hf_token');
+  NB.toast(tr('Token saved locally in your browser','تم حفظ التوكن في متصفحك فقط'));
+};
+
+const provSelect=$('#provider');
+if(CFG.tryOnEndpoint){ provSelect.value='custom'; }
+else if(CFG.tryOnMode==='demo'){ provSelect.value='demo'; }
+
+function updateModeBanner(){
+  const p=provSelect.value;
+  if(p==='auto'){
+    $('#engine-badge').textContent='4 FREE APIS READY';
+    $('#mode').innerHTML=tr('<b>Smart Auto-Failover Active:</b> Tries <code>WeShopAI</code> → <code>Kolors</code> → <code>Leffa</code> → <code>IDM-VTON</code> automatically in order so if one hits its limit, the next free API takes over immediately.','<b>التبديل التلقائي الذكي مفعل:</b> يجرب <code>WeShopAI</code> ثم <code>Kolors</code> ثم <code>Leffa</code> ثم <code>IDM-VTON</code> بالترتيب — لو أي خدمة خلص حدها، ينتقل تلقائياً للخدمة المجانية التالية.');
+  } else if(SPACE_MAP[p]){
+    $('#engine-badge').textContent=p.toUpperCase()+' FREE';
+    $('#mode').innerHTML=tr(`<b>Direct Free API:</b> Using <code>${SPACE_MAP[p]}</code> on Hugging Face. If it hits a limit, switch back to <b>Smart Auto-Failover</b>.`,`<b>API مجاني مباشر:</b> يستخدم <code>${SPACE_MAP[p]}</code> على Hugging Face. إذا وصل للحد، اختر <b>التبديل التلقائي الذكي</b>.`);
+  } else if(p==='custom'){
+    $('#engine-badge').textContent=CFG.tryOnEndpoint?'CUSTOM API':'NOT SET';
+    $('#mode').innerHTML=CFG.tryOnEndpoint
+      ? tr('Connected to your custom try-on endpoint in <code>js/config.js</code>.','متصل برابط الـ API المخصص في <code>js/config.js</code>.')
+      : tr('No custom endpoint set in <code>js/config.js</code>. Switch to <b>Smart Auto-Failover</b> above or deploy the included <code>cloudflare-worker</code>.','لم يتم تعيين رابط مخصص في <code>js/config.js</code>. اختر <b>التبديل التلقائي الذكي</b> بالأعلى.');
+  } else {
+    $('#engine-badge').textContent='DEMO MODE';
+    $('#mode').innerHTML=tr('Instant studio composite preview (offline, no AI API call).','وضع العرض الفوري السريع بدون اتصال بـ API خارجي.');
+  }
+}
+provSelect.onchange=updateModeBanner;
+updateModeBanner();
+
+function renderCats(){
+  const cats=[['all',tr('All','الكل')],['tshirts',tr('Tees','تيشيرت')],['hoodies',tr('Hoodies','هودي')],['shirts',tr('Shirts','قميص')],['jackets',tr('Jackets','جاكيت')],['pants',tr('Pants','بنطلون')]];
+  $('#cat-filter').innerHTML=cats.map(c=>`<button type="button" class="pill ${activeCat===c[0]?'on':''}" data-cf="${c[0]}">${c[1]}</button>`).join('');
+}
+renderCats();
+$('#cat-filter').onclick=e=>{const b=e.target.closest('[data-cf]');if(!b)return;activeCat=b.dataset.cf;renderCats();renderProducts()};
+
+function renderProducts(){
+  const list=activeCat==='all'?eligible.slice(0,24):eligible.filter(p=>p.cat===activeCat).slice(0,24);
+  if(!list.some(x=>x.id===sel.id)&&list.length) sel=list[0];
+  $('#th').innerHTML=list.map(p=>`<button type="button" class="nb-product-choice ${p.id==sel.id?'on':''}" data-id="${p.id}" aria-label="${pn(p)}"><img src="${NB.productImage(p)}" onerror="this.onerror=null;this.src='img/${p.img}'" alt="${pn(p)}" loading="lazy"><span>${pn(p)}</span></button>`).join('');
+}
+renderProducts();
+$('#th').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;sel=NB.byId(b.dataset.id);$('#cat').value=sel.cat==='pants'?'lower_body':'upper_body';renderProducts()};
+$('#cat').value=sel.cat==='pants'?'lower_body':'upper_body';
+
+function load(f){
+  if(!f)return;
+  if(!/^image\/(jpeg|png|webp)$/.test(f.type)){NB.toast(tr('Choose a JPG, PNG or WEBP image.','اختر صورة بصيغة JPG أو PNG أو WEBP.'),1);return}
+  if(f.size>8*1024*1024){NB.toast(tr('Image must be 8MB or smaller.','يجب ألا يتجاوز حجم الصورة 8 ميجابايت.'),1);return}
+  file=f;
+  const r=new FileReader();
+  r.onload=()=>{
+    photo=r.result;
+    $('#photo-preview').innerHTML=`<img src="${photo}" alt="Your uploaded photo"><button type="button" id="remove-photo" aria-label="Remove photo">×</button>`;
+    $('#upload-title').textContent=f.name;
+    $('#go').disabled=false;
+  };
+  r.readAsDataURL(f);
+}
+$('#file').onchange=e=>load(e.target.files[0]);
+const drop=$('#drop');
+['dragover','dragenter'].forEach(v=>drop.addEventListener(v,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(v=>drop.addEventListener(v,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>load(e.dataTransfer.files[0]));
+$('#photo-preview').onclick=e=>{if(e.target.id=='remove-photo'){e.preventDefault();photo=file=null;$('#photo-preview').innerHTML='';$('#upload-title').textContent=tr('Drop your photo here or browse','اسحب صورتك هنا أو اضغط للاختيار');$('#file').value='';$('#go').disabled=true}};
+
+function extractUrl(data){
+  if(!data) return null;
+  const first=Array.isArray(data)?data[0]:data;
+  if(!first) return null;
+  if(typeof first==='string') return first;
+  if(first.url) return first.url;
+  if(first.image && first.image.url) return first.image.url;
+  return null;
+}
+
+async function runSingleSpace(spaceId, personFile, garmentBlob, garmentDesc, category, hfToken){
+  const { Client } = await import('https://cdn.jsdelivr.net/npm/@gradio/client/dist/index.min.js');
+  const opts = hfToken ? { hf_token: hfToken } : {};
+  const client = await Client.connect(spaceId, opts);
+  const gFile = new File([garmentBlob], 'garment.jpg', { type: garmentBlob.type || 'image/jpeg' });
+
+  if(spaceId.includes('WeShopAI')){
+    // WeShopAI expects: (main_image=garment, background_image=person) or api_name '/generate_image'
+    const res = await client.predict('/generate_image', [gFile, personFile]);
+    const url = extractUrl(res?.data);
+    if(url) return url;
+    const res2 = await client.predict('/tryon', [gFile, personFile]);
+    return extractUrl(res2?.data);
+  }
+  if(spaceId.includes('Kolors')){
+    const res = await client.predict('/tryon', [personFile, gFile, 0, true]);
+    return extractUrl(res?.data);
+  }
+  if(spaceId.includes('Leffa')){
+    const leffaCat = category === 'lower_body' ? 'lower_body' : (category === 'dresses' ? 'dresses' : 'upper_body');
+    const res = await client.predict('/leffa_predict_vt', [personFile, gFile, true, 25, 2.5, 42, 'viton_hd', leffaCat, false]);
+    return extractUrl(res?.data);
+  }
+  if(spaceId.includes('IDM-VTON')){
+    const res = await client.predict('/tryon', [
+      { background: personFile, layers: [], composite: null },
+      gFile,
+      garmentDesc,
+      true,
+      true,
+      25,
+      42
+    ]);
+    return extractUrl(res?.data);
+  }
+  throw new Error('Unknown Space: '+spaceId);
+}
+
+function showResult(afterUrl, isDemo, noteMsg=''){
+  $('#result-status').textContent=isDemo?tr('DEMO PREVIEW','معاينة تجريبية'):tr('AI RESULT READY','النتيجة جاهزة');
+  $('#out').innerHTML=`
+    <div class="ba" id="ba-box">
+      <img src="${photo}" alt="Before">
+      <img class="af" id="ba-af" src="${afterUrl}" alt="${isDemo?'Demo preview':'AI virtual try-on result'}">
+      <span class="lab" style="inset-inline-start:12px">${tr('Before','قبل')}</span>
+      <span class="lab" style="inset-inline-end:12px">${isDemo?tr('Preview','معاينة'):tr('After AI','بعد AI')}</span>
+      <input type="range" id="ba-range" min="0" max="100" value="100" aria-label="Compare before and after">
+    </div>
+    <div class="nb-result-actions">
+      <a class="btn w sm" href="${afterUrl}" download="nubira-tryon.png">${tr('Save image','احفظ الصورة')}</a>
+      <button class="btn o sm" id="again">${tr('Try another','جرّب قطعة أخرى')}</button>
+      <a class="btn o sm" href="product.html?id=${encodeURIComponent(sel.id)}">${tr('View product','عرض المنتج')}</a>
+    </div>
+    ${noteMsg?`<p class="nb-demo-disclaimer">${noteMsg}</p>`:''}`;
+  const rng=$('#ba-range'),af=$('#ba-af');
+  const sync=()=>{af.style.clipPath=`inset(0 0 0 ${100-rng.value}%)`};
+  sync();
+  rng.oninput=sync;
+  $('#again').onclick=()=>{$('#result-status').textContent='READY';$('#out').innerHTML=`<div class="nb-result-placeholder"><div class="nb-hanger">⌁</div><h3>${tr('Ready for another look?','جاهز لإطلالة أخرى؟')}</h3><p>${tr('Choose a different product and preview again.','اختر منتجاً آخر وابدأ المعاينة.')}</p></div>`};
+}
+
+function previewComposite(){
+  return new Promise(res=>{
+    const a=new Image(),b=new Image();let n=0;
+    const done=()=>{
+      if(++n<2)return;
+      const c=document.createElement('canvas');c.width=720;c.height=900;
+      const x=c.getContext('2d');
+      const sc=Math.max(720/a.width,900/a.height);
+      x.drawImage(a,(720-a.width*sc)/2,(900-a.height*sc)/2,a.width*sc,a.height*sc);
+      x.fillStyle='rgba(11,11,12,.84)';x.beginPath();x.roundRect(22,670,305,204,16);x.fill();
+      x.strokeStyle='rgba(240,196,138,.6)';x.lineWidth=2;x.stroke();
+      x.drawImage(b,36,684,132,166);
+      x.fillStyle='#f0c48a';x.font='700 12px sans-serif';x.fillText('NUBIRA VIRTUAL STUDIO',182,728);
+      x.fillStyle='#fff';x.font='700 16px sans-serif';x.fillText((sel.en||'NUBIRA').slice(0,22),182,756);
+      x.fillStyle='#a1a1a8';x.font='600 13px sans-serif';x.fillText('DEMO PREVIEW ONLY',182,784);
+      res(c.toDataURL('image/png'));
+    };
+    a.onerror=b.onerror=()=>res(photo);
+    a.onload=b.onload=done;
+    a.src=photo;b.src=NB.productImage(sel);
+  });
+}
+
+$('#go').onclick=async()=>{
+  if(!file||!photo)return;
+  $('#go').disabled=true;
+  const prov=provSelect.value;
+  const hfToken=(tokenInput.value||'').trim();
+  const category=$('#cat').value;
+  $('#result-status').textContent=tr('WORKING','جارٍ التنفيذ');
+  $('#out').innerHTML=`<div class="nb-processing"><div class="spin"></div><h3 id="proc-title">${tr('Connecting to AI studio…','جارٍ الاتصال باستوديو الذكاء…')}</h3><p id="proc-sub">${tr('Auto-failover tries multiple free APIs if one is busy.','سيتم التبديل تلقائياً لخدمة مجانية أخرى إذا كانت الأولى مشغولة.')}</p></div>`;
+
+  try{
+    if(prov==='demo'){
+      await new Promise(r=>setTimeout(r,500));
+      const url=await previewComposite();
+      showResult(url,true,tr('DEMO ONLY — instant studio composite preview. Select Smart Auto-Failover for free AI try-on.','معاينة تجريبية سريعة فقط. اختر التبديل التلقائي الذكي للتجربة بالذكاء الاصطناعي مجاناً.'));
+      $('#go').disabled=false;
+      return;
+    }
+
+    const garmentResp=await fetch(NB.productImage(sel));
+    if(!garmentResp.ok) throw new Error('Could not load product image');
+    const garmentBlob=await garmentResp.blob();
+
+    if(prov==='custom'){
+      if(!CFG.tryOnEndpoint) throw new Error('No custom tryOnEndpoint configured in js/config.js');
+      const fd=new FormData();
+      fd.append('person',file);
+      fd.append('garment',garmentBlob,'garment.jpg');
+      fd.append('category',category);
+      const r=await fetch(CFG.tryOnEndpoint,{method:'POST',body:fd});
+      if(!r.ok){const msg=await r.text();throw new Error(msg.slice(0,180)||'Service error')}
+      const resultBlob=await r.blob();
+      if(!resultBlob.type.startsWith('image/')) throw new Error('Provider did not return an image');
+      showResult(URL.createObjectURL(resultBlob),false,tr('Generated via your custom backend API.','تم الإنشاء عبر الـ API المخصص الخاص بك.'));
+      $('#go').disabled=false;
+      return;
+    }
+
+    // Build queue of free Spaces to try
+    const queue = prov==='auto'
+      ? (Array.isArray(CFG.freeTryOnSpaces)&&CFG.freeTryOnSpaces.length?CFG.freeTryOnSpaces:Object.values(SPACE_MAP))
+      : [SPACE_MAP[prov]];
+
+    let lastErr='';
+    for(let i=0;i<queue.length;i++){
+      const sid=queue[i];
+      try{
+        if($('#proc-title')) $('#proc-title').textContent=tr(`Trying ${sid} (${i+1}/${queue.length})…`,`جارٍ المحاولة عبر ${sid} (${i+1}/${queue.length})…`);
+        if($('#proc-sub')&&i>0) $('#proc-sub').textContent=tr('Previous free API hit its limit — switched automatically to backup API.','الخدمة السابقة وصلت للحد — تم الانتقال تلقائياً إلى API مجاني بديل.');
+        const resultUrl=await runSingleSpace(sid,file,garmentBlob,sel.en||'streetwear garment',category,hfToken);
+        if(resultUrl){
+          $('#engine-badge').textContent=sid.split('/')[0].toUpperCase()+' ✓';
+          showResult(resultUrl,false,tr(`Generated for free via ${sid}. Drag the slider to compare before & after.`,`تم الإنشاء مجاناً عبر ${sid}. اسحب الشريط للمقارنة بين قبل وبعد.`));
+          $('#go').disabled=false;
+          return;
+        }
+      }catch(err){
+        lastErr=(err&&err.message)?String(err.message).slice(0,140):'Limit or busy';
+        console.warn(`NUBIRA Try-On fallback from ${sid}:`, lastErr);
+      }
+    }
+    throw new Error(lastErr||'All free Spaces are temporarily busy or quota-limited');
+  }catch(e){
+    const errText=(e&&e.message)?String(e.message).slice(0,180):'';
+    $('#result-status').textContent=tr('FALLBACK','وضع بديل');
+    const demoUrl=await previewComposite();
+    showResult(demoUrl,true,tr(`All 4 free AI APIs are temporarily busy or reached daily quota (${errText}). Showing instant preview — retry shortly or add a free Hugging Face token in Advanced Settings.`,`جميع الـ 4 APIs المجانية مشغولة حالياً أو وصلت للحد اليومي (${errText}). تم عرض المعاينة الفورية — يمكنك إعادة المحاولة لاحقاً أو إضافة توكن Hugging Face مجاني من الإعدادات المتقدمة.`));
+  }
+  $('#go').disabled=false;
+};
+</script></body></html>

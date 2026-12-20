@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Fashion Assistant | NUBIRA</title><meta name="description" content="Chat with the NUBIRA AI fashion assistant: outfits, colours, sizing and products in Arabic or English.">
+<meta property="og:title" content="AI Fashion Assistant | NUBIRA"><meta property="og:description" content="Chat with the NUBIRA AI fashion assistant: outfits, colours, sizing and products in Arabic or English."><meta property="og:type" content="website"><meta property="og:image" content="img/hero-home.jpg"><meta name="theme-color" content="#0b0b0c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Ctext x='16' y='23' font-size='20' font-weight='900' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3EN%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@1,800;1,900&family=Cairo:wght@400;600;700;900&family=Inter:wght@400;500;600;700&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script>try{var l=JSON.parse(localStorage.getItem('nb_lang'));if(l==='ar'){document.documentElement.dir='rtl';document.documentElement.lang='ar'}}catch(e){}</script></head>
+<body data-page="ai">
+<main>
+<div class="wrap" style="max-width:900px"><div class="pgh"><div class="crumb"><a href="ai-features.html" data-ar="ميزات الذكاء">AI Features</a> › <span data-ar="المساعد الذكي">AI Assistant</span></div></div>
+<div class="panel chat" style="margin-bottom:30px"><div style="display:flex;gap:12px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line)"><img class="avatar" src="img/bot2.jpg" alt=""><div><b>NUBIRA AI Assistant ✨</b><br><small style="color:var(--mut)" id="st"></small></div></div><div class="msgs" id="ms" aria-live="polite"></div><div class="sug" id="sg"></div>
+<form class="cin" id="cf"><input class="f" id="ci" autocomplete="off" data-ar-ph="اكتب رسالة..." placeholder="Type a message..."><button class="btn w" aria-label="Send">➤</button></form></div></div>
+</main>
+<script src="js/config.js"></script><script src="js/app.js"></script>
+<script>
+const {$,tr,PRODUCTS,pn,money,byId,CFG,lang}=NB;const hist=[];
+$('#st').textContent=CFG.chatEndpoint?tr('Connected to LLM','متصل بنموذج لغوي'):tr('Local demo engine (connect an LLM in js/config.js)','محرك محلي تجريبي (اربط نموذجاً لغوياً من js/config.js)');
+const SUG=[['Suggest me an outfit','اقترح لي إطلالة'],['Find my style','اعرف ستايلي'],['Match this product','نسّق هذا المنتج'],['Help me choose my size','ساعدني في اختيار مقاسي'],['Show me new collections','أرني الكولكشن الجديدة']];
+$('#sg').innerHTML=SUG.map(s=>`<button>${tr(s[0],s[1])}</button>`).join('');
+const has=(s,a)=>a.some(w=>s.includes(w));
+function cards(ids){return ids.length?`<div class="mini">${ids.map(id=>{const p=byId(id);return `<div class="c"><a href="product.html?id=${p.id}"><img src="${NB.productImage(p)}" onerror="this.onerror=null;this.src='img/${p.img}'" alt=""></a><div><b>${pn(p)}</b><br>${money(p.price)}</div><button data-act="add" data-id="${p.id}">${tr('Add to Cart','أضف للسلة')}</button></div>`}).join('')}</div>`:''}
+function local(t){const s=t.toLowerCase(),P=PRODUCTS,pick=c=>P.filter(p=>p.cat==c);let ids=[],m='';
+const num=(s.match(/\d+/)||[])[0];
+if(has(s,['track','تتبع','طلبي','order','اوردر','أوردر'])){m=tr('You can track any order with its number from the Track Order tab in your account page.','تقدر تتبع أي طلب برقمه من تبويب تتبع الطلب في صفحة الحساب.');return{m,ids,link:['account.html#track',tr('Track my order','تتبع طلبي')]}}
+if(has(s,['size','مقاس','قياس'])){m=tr('Tell me your height and weight in the Smart Size Finder and I will check it against the product size chart. Between two sizes? Size up for a relaxed fit, down for a slimmer one.','ادخل طولك ووزنك في باحث المقاس وهقارنهم بجدول مقاسات المنتج. لو بين مقاسين: كبّر للقصّة الواسعة وصغّر للقصّة الضيقة.');return{m,ids,link:['size-finder.html',tr('Open Size Finder','افتح باحث المقاس')]}}
+if(has(s,['outfit','اطلاله','إطلاله','اطلالة','إطلالة','طقم','suggest','اقترح','style','ستايل','match','نسق','نسّق'])){ids=[5,3,8];if(has(s,['summer','صيف']))ids=[6,3,8];if(has(s,['winter','شتا']))ids=[7,3,8];m=tr('Here is a full streetwear look: layered top, cargo pants and clean low-top sneakers. Black on black with one light piece keeps it sharp. Want it with a jacket or a cap too?','دي إطلالة ستريت كاملة: توب واسع وبنطلون كارجو وحذاء كلاسيك. الأسود مع قطعة فاتحة واحدة بيدّي شكل شيك. تحب أضيف جاكيت أو كاب؟');return{m,ids,link:['outfit.html?start='+ids[0],tr('Build this outfit','كوّن هذه الإطلالة')]}}
+if(has(s,['color','colour','لون','ألوان'])){m=tr('Black pairs with everything. White tees balance dark cargo pants, and black-and-grey sneakers tie a monochrome look together. Avoid more than two bright colours in one outfit.','الأسود بيتماشى مع كل حاجة. التيشيرت الأبيض بيوازن البنطلون الكارجو الغامق، والحذاء الأسود والرمادي بيربط الإطلالة. بلاش أكتر من لونين فاتحين في طقم واحد.');return{m,ids:[6,3,8]}}
+const cat={hoodie:'hoodies',هودي:'hoodies',هوديز:'hoodies','t-shirt':'tshirts',tee:'tshirts',تيشيرت:'tshirts',jacket:'jackets',جاكيت:'jackets',pants:'pants',بنطلون:'pants',بناطيل:'pants',shoe:'shoes',sneaker:'shoes',حذاء:'shoes',كوتشي:'shoes',cap:'accessories',كاب:'accessories',قبعة:'accessories'};
+for(const k in cat)if(s.includes(k)){ids=pick(cat[k]).map(p=>p.id);m=tr('Here are our '+cat[k]+':','دي منتجاتنا من هذه الفئة:');return{m,ids}}
+if(has(s,['new','جديد','collection','كولكشن','arrival','وصل'])){ids=P.filter(p=>p.badge=='new').slice(0,4).map(p=>p.id);m=tr('Fresh drops from the new collection:','أحدث قطع الكولكشن الجديد:');return{m,ids,link:['collections.html',tr('See all collections','كل الكولكشن')]}}
+if(has(s,['cheap','budget','price','رخيص','سعر','ميزانية','under','تحت'])){const mx=num?+num:50;ids=P.filter(p=>p.price<=mx).sort((a,b)=>a.price-b.price).slice(0,4).map(p=>p.id);m=ids.length?tr('Best picks up to $'+mx+':','أفضل الاختيارات حتى '+mx+'$:'):tr('Nothing under $'+mx+' right now.','مفيش حاجة تحت '+mx+'$ حالياً.');return{m,ids}}
+return{m:tr('I can suggest outfits, find products, match colours and help with sizing. Try one of the suggestions below.','أقدر أقترح إطلالات وأدوّر على منتجات وأنسّق الألوان وأساعدك في المقاس. جرّب أحد الاقتراحات.'),ids:[]}}
+function add(role,html,raw){const d=document.createElement('div');d.className='m '+(role=='u'?'u':'b');if(raw)d.textContent=html;else d.innerHTML=html;$('#ms').append(d);$('#ms').scrollTop=1e9;return d}
+add('b',tr('Hello! 👋 How can I help you today?','أهلاً! 👋 أقدر أساعدك إزاي النهاردة؟'),1);
+async function send(t){t=t.trim();if(!t)return;add('u',t,1);hist.push({role:'user',content:t});const ty=document.createElement('div');ty.className='m b typing';ty.innerHTML='<i></i><i></i><i></i>';$('#ms').append(ty);$('#ms').scrollTop=1e9;
+let r;try{if(CFG.chatEndpoint){const x=await fetch(CFG.chatEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:hist,lang,catalog:PRODUCTS.map(p=>({id:p.id,name:p.en,cat:p.cat,price:p.price}))})});if(!x.ok)throw 0;const j=await x.json();r={m:j.reply,ids:j.productIds||[]}}else{await new Promise(z=>setTimeout(z,700));r=local(t)}}
+catch(e){ty.remove();add('b',tr('Sorry, I could not reach the assistant service. Please try again.','عذراً، تعذّر الوصول لخدمة المساعد. حاول مرة أخرى.'),1);return}
+ty.remove();hist.push({role:'assistant',content:r.m});const d=add('b','',1);d.textContent=r.m;if(r.ids&&r.ids.length)d.insertAdjacentHTML('beforeend',cards(r.ids));if(r.link)d.insertAdjacentHTML('beforeend',`<div style="margin-top:10px"><a class="btn o sm" href="${r.link[0]}">${r.link[1]}</a></div>`);$('#ms').scrollTop=1e9}
+$('#cf').onsubmit=e=>{e.preventDefault();const v=$('#ci').value;$('#ci').value='';send(v)};$('#sg').onclick=e=>{const b=e.target.closest('button');if(b)send(b.textContent)};
+</script></body></html>

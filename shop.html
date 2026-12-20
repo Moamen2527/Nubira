@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shop | NUBIRA</title><meta name="description" content="Shop NUBIRA T-shirts, hoodies, jackets, pants, shoes and accessories.">
+<meta property="og:title" content="Shop | NUBIRA"><meta property="og:description" content="Shop NUBIRA T-shirts, hoodies, jackets, pants, shoes and accessories."><meta property="og:type" content="website"><meta property="og:image" content="img/hero-home.jpg"><meta name="theme-color" content="#0b0b0c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Ctext x='16' y='23' font-size='20' font-weight='900' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3EN%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@1,800;1,900&family=Cairo:wght@400;600;700;900&family=Inter:wght@400;500;600;700&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script>try{var l=JSON.parse(localStorage.getItem('nb_lang'));if(l==='ar'){document.documentElement.dir='rtl';document.documentElement.lang='ar'}}catch(e){}</script></head>
+<body data-page="shop">
+<main>
+<div class="wrap"><div class="pgh"><div class="crumb"><a href="index.html" data-ar="الرئيسية">Home</a> › <span data-ar="المتجر">Shop</span></div><h1 class="sil" data-ar="المتجر">SHOP</h1></div>
+<div class="shop" style="margin-top:20px"><aside class="panel side" id="side"></aside><div><div class="bar"><span id="cnt"></span><span style="display:flex;gap:10px;align-items:center"><button class="btn o sm fbtn" id="fb" data-ar="تصفية">Filter</button><label><span data-ar="ترتيب:">Sort by:</span> <select id="sort"><option value="pop" data-ar="الأكثر شعبية">Most Popular</option><option value="new" data-ar="الأحدث">Newest</option><option value="pa" data-ar="السعر: الأقل">Price: Low to High</option><option value="pd" data-ar="السعر: الأعلى">Price: High to Low</option><option value="off" data-ar="الأكبر خصماً">Biggest discount</option></select></label></span></div>
+<div class="grid" id="grid"></div><div style="text-align:center;margin-top:28px"><button class="btn o" id="more" data-ar="عرض المزيد">Load more</button></div></div></div></div>
+</main>
+<script src="js/config.js"></script><script src="js/app.js"></script>
+<script>
+const {$,$$,tr,PRODUCTS,CATS,COLORS,TOP,catn,lang,pn}=NB;
+const st={cats:new Set(NB.q('cat')?[NB.q('cat')]:[]),max:150,sizes:new Set(),colors:new Set(),sort:'pop',q:(NB.q('q')||'').toLowerCase(),wl:!!NB.q('wl'),n:8};
+const sizes=[...TOP,...NB.SHO];
+function side(){$('#side').innerHTML=`<b>${tr('Filter by','تصفية حسب')}</b> <button class="pill" id="clr" style="float:inline-end">${tr('Clear All','مسح الكل')}</button>
+<h4>${tr('Category','الفئة')}</h4>${Object.keys(CATS).map(k=>`<label><input type="checkbox" data-c="${k}" ${st.cats.has(k)?'checked':''}>${catn(k)} (${PRODUCTS.filter(p=>p.cat==k).length})</label>`).join('')}
+<h4>${tr('Price Range','نطاق السعر')}</h4><input type="range" id="pr" min="10" max="150" value="${st.max}"><div style="display:flex;justify-content:space-between;color:var(--mut);font-size:13px"><span>$10</span><span id="pv">$${st.max}${st.max==150?'+':''}</span></div>
+<h4>${tr('Size','المقاس')}</h4><div class="row">${sizes.map(s=>`<button class="pill ${st.sizes.has(s)?'on':''}" data-s="${s}">${s}</button>`).join('')}</div>
+<h4>${tr('Color','اللون')}</h4><div class="row">${Object.keys(COLORS).filter((c,i,a)=>a.indexOf(c)===i).map(c=>`<button class="sw ${st.colors.has(c)?'on':''}" data-k="${c}" style="background:${COLORS[c][0]}" aria-label="${COLORS[c][1]}"></button>`).join('')}</div>`}
+function list(){let r=PRODUCTS.filter(p=>(!st.cats.size||st.cats.has(p.cat))&&p.price<=(st.max==150?1e9:st.max)&&(!st.sizes.size||p.sizes.some(s=>st.sizes.has(s)))&&(!st.colors.size||p.colors.some(c=>st.colors.has(c)))&&(!st.wl||NB.wl.has(p.id))&&(!st.q||(p.en+p.ar+catn(p.cat)+p.cat).toLowerCase().includes(st.q)));
+const f={pop:(a,b)=>(b.badge=='best')-(a.badge=='best')||String(a.id).localeCompare(String(b.id)),new:(a,b)=>b.id-a.id,pa:(a,b)=>a.price-b.price,pd:(a,b)=>b.price-a.price,off:(a,b)=>NB.disc(b)-NB.disc(a)}[st.sort];return r.sort(f)}
+function render(){const r=list();$('#cnt').textContent=tr(`Showing ${Math.min(st.n,r.length)} of ${r.length} products`,`عرض ${Math.min(st.n,r.length)} من ${r.length} منتج`)+(st.q?` — "${st.q}"`:'')+(st.wl?tr(' — Wishlist',' — المفضلة'):'');
+$('#grid').innerHTML=r.length?r.slice(0,st.n).map(NB.card).join(''):`<div class="empty" style="grid-column:1/-1">${tr('No products match these filters. Try clearing some filters.','لا توجد منتجات مطابقة. جرّب إزالة بعض عوامل التصفية.')}</div>`;$('#more').style.display=r.length>st.n?'':'none'}
+function go(){$('#grid').innerHTML=NB.skeleton(4);setTimeout(render,250)}
+side();render();
+$('#side').addEventListener('change',e=>{if(e.target.dataset.c){e.target.checked?st.cats.add(e.target.dataset.c):st.cats.delete(e.target.dataset.c);st.n=8;render()}});
+$('#side').addEventListener('input',e=>{if(e.target.id=='pr'){st.max=+e.target.value;$('#pv').textContent='$'+st.max+(st.max==150?'+':'');st.n=8;render()}});
+$('#side').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='clr'){st.cats.clear();st.sizes.clear();st.colors.clear();st.max=150;st.q='';st.wl=false;side();render()}
+if(b.dataset.s){st.sizes.has(b.dataset.s)?st.sizes.delete(b.dataset.s):st.sizes.add(b.dataset.s);b.classList.toggle('on');st.n=8;render()}
+if(b.dataset.k){st.colors.has(b.dataset.k)?st.colors.delete(b.dataset.k):st.colors.add(b.dataset.k);b.classList.toggle('on');st.n=8;render()}});
+$('#sort').onchange=e=>{st.sort=e.target.value;go()};$('#more').onclick=()=>{st.n+=8;go()};$('#fb').onclick=()=>$('#side').classList.toggle('open');
+</script></body></html>

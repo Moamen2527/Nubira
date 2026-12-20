@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Collections | NUBIRA</title><meta name="description" content="Discover NUBIRA collections: Urban Essentials, Sport Performance, Streetwear Vibes, Summer, Winter and Limited Edition.">
+<meta property="og:title" content="Collections | NUBIRA"><meta property="og:description" content="Discover NUBIRA collections: Urban Essentials, Sport Performance, Streetwear Vibes, Summer, Winter and Limited Edition."><meta property="og:type" content="website"><meta property="og:image" content="img/hero-home.jpg"><meta name="theme-color" content="#0b0b0c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Ctext x='16' y='23' font-size='20' font-weight='900' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3EN%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@1,800;1,900&family=Cairo:wght@400;600;700;900&family=Inter:wght@400;500;600;700&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script>try{var l=JSON.parse(localStorage.getItem('nb_lang'));if(l==='ar'){document.documentElement.dir='rtl';document.documentElement.lang='ar'}}catch(e){}</script></head>
+<body data-page="collections">
+<main>
+<section class="hero" style="min-height:420px"><div class="bgimg" style="background-image:url(img/hero-col.jpg)"></div><div class="wrap in">
+<div class="kick" data-ar="الرئيسية › الكولكشن">Home › Collections</div><h1 class="sil" data-ar="الكولكشن">COLLECTIONS</h1><p class="lead" data-ar="استكشف كولكشنات نوبيرا الحصرية من أساسيات المدينة إلى المواسم، واعثر على إطلالتك.">Explore our exclusive collections, from urban essentials to seasonal favorites, and find your perfect look.</p><div class="cta"></div></div>
+<div class="script" data-ar="كولكشن أكثر<br>ستايل أكثر">More Collections<br>More Style</div></section><div class="wrap" style="padding-top:20px"><div class="chips" id="chips"></div><div class="bar"><span id="cc"></span><label><span data-ar="ترتيب:">Sort by:</span> <select id="cs"><option value="pop" data-ar="الأكثر شعبية">Most Popular</option><option value="az" data-ar="أبجدياً">Name A–Z</option><option value="items" data-ar="الأكثر منتجات">Most items</option></select></label></div><div class="colgrid" id="cg"></div></div>
+</main>
+<script src="js/config.js"></script><script src="js/app.js"></script>
+<script>
+const {$,tr,COLLS,PRODUCTS,cn,ct,lang}=NB;let f='all',s='pop';const cnt=c=>PRODUCTS.filter(p=>p.coll.includes(c.id)).length;
+function draw(){$('#chips').innerHTML=`<button class="chip ${f=='all'?'on':''}" data-f="all"><img src="img/hero-col.jpg" alt=""><div><b>${tr('All Collections','كل الكولكشن')}</b><small>(${COLLS.length})</small></div></button>`+COLLS.map(c=>`<button class="chip ${f==c.id?'on':''}" data-f="${c.id}"><img src="img/${c.img}" alt=""><div><b>${cn(c)}</b><small>(${cnt(c)})</small></div></button>`).join('');
+let r=COLLS.filter(c=>f=='all'||c.id==f);if(s=='az')r=[...r].sort((a,b)=>cn(a).localeCompare(cn(b)));if(s=='items')r=[...r].sort((a,b)=>cnt(b)-cnt(a));
+$('#cc').textContent=tr(`Showing ${r.length} of ${COLLS.length} collections`,`عرض ${r.length} من ${COLLS.length} كولكشن`);
+$('#cg').innerHTML=r.map(c=>`<a class="col" href="collection.html?c=${c.id}"><img loading="lazy" src="img/${c.img}" alt="${cn(c)}"><div class="tx"><div><h3>${cn(c)}</h3><p>${ct(c)}</p><span class="n">${cnt(c)} ${tr('Items','قطعة')}</span></div><span class="circ">${lang==='ar'?'←':'→'}</span></div></a>`).join('')}
+draw();$('#chips').onclick=e=>{const b=e.target.closest('[data-f]');if(b){f=b.dataset.f;draw()}};$('#cs').onchange=e=>{s=e.target.value;draw()};
+</script></body></html>

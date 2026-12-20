@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Account | NUBIRA</title><meta name="description" content="Sign in or create your NUBIRA member account, view orders and track deliveries.">
+<meta property="og:title" content="Account | NUBIRA"><meta property="og:description" content="Your NUBIRA member space."><meta property="og:type" content="website"><meta property="og:image" content="img/hero-home.jpg"><meta name="theme-color" content="#0b0b0c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Ctext x='16' y='23' font-size='20' font-weight='900' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3EN%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@1,800;1,900&family=Cairo:wght@400;600;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css">
+<script>try{var l=JSON.parse(localStorage.getItem('nb_lang'));if(l==='ar'){document.documentElement.dir='rtl';document.documentElement.lang='ar'}}catch(e){}</script></head>
+<body data-page="account"><main><div class="wrap nb-account-wrap">
+<div class="nb-account-heading">
+  <span class="nb-kicker">NUBIRA / MEMBERS CLUB</span>
+  <h1 class="sil" data-ar="مساحتك الخاصة">YOUR SPACE</h1>
+  <p data-ar="سجّل دخولك أو أنشئ حسابك للاستفادة من مزايا أعضاء نوبيرا.">Sign in or join NUBIRA for early drops, AI try-on access and order tracking.</p>
+</div>
+<div class="nb-account-layout">
+  <aside class="nb-account-visual">
+    <div class="nb-account-visual-top">
+      <span class="nb-vip-badge">✦ MEMBERS ONLY</span>
+      <span class="nb-vip-year">2026</span>
+    </div>
+    <div class="nb-account-visual-content">
+      <span>EST. 2026 · NUBIRA</span>
+      <strong>WEAR<br>THE<br>FUTURE.</strong>
+      <p data-ar="أسلوبك. هويتك. مساحتك.">YOUR STYLE. YOUR IDENTITY. YOUR SPACE.</p>
+      <ul class="nb-perks">
+        <li><i>✓</i> <span data-ar="وصول مبكر لأحدث الإصدارات المحدودة">Early access to limited drops</span></li>
+        <li><i>✓</i> <span data-ar="تجربة الملابس بالذكاء الاصطناعي">AI Virtual Try-On studio access</span></li>
+        <li><i>✓</i> <span data-ar="شحن مجاني للطلبات فوق 50$">Free shipping on orders over $50</span></li>
+        <li><i>✓</i> <span data-ar="تتبع مباشر لجميع طلباتك">Instant order history &amp; tracking</span></li>
+      </ul>
+    </div>
+    <div class="nb-account-visual-foot"><span>LUXURY STREETWEAR</span><span>01 — 26</span></div>
+  </aside>
+  <section class="nb-account-main">
+    <div class="tabs nb-account-tabs" id="tb"></div>
+    <div id="v" class="nb-account-content"></div>
+  </section>
+</div></div></main>
+<script src="js/config.js"></script><script src="js/app.js"></script><script>
+const {$,$$,tr,byId,pn,money,auth,orders,wl,cart}=NB;
+const urlMode=NB.q('mode');
+let tab=location.hash=='#track'?'track':'acct';
+let mode=(urlMode==='up'||location.hash==='#signup')?'up':'in';
+let showPw=false;
+
+function tl(o){const s=orders.status(o),st=orders.steps();return `<div class="tl">${st.map((x,i)=>`<div class="${i<=s?'d':''}"><i></i>${x}</div>`).join('')}</div><small class="nb-muted">${tr('Demo timeline simulated in your browser.','جدول زمني تجريبي محاكى في متصفحك.')}</small>`}
+
+function pwStrength(val){
+  if(!val) return {score:0,label:'',cls:''};
+  let s=0;
+  if(val.length>=6) s++;
+  if(val.length>=10) s++;
+  if(/[A-Z]/.test(val)&&/[a-z]/.test(val)) s++;
+  if(/\d/.test(val)) s++;
+  if(/[^A-Za-z0-9]/.test(val)) s++;
+  if(s<=2) return {score:33,label:tr('Weak','ضعيفة'),cls:'weak'};
+  if(s<=3) return {score:66,label:tr('Medium','متوسطة'),cls:'med'};
+  return {score:100,label:tr('Strong','قوية'),cls:'strong'};
+}
+
+function draw(){
+  const u=auth.user();
+  $('#tb').innerHTML=[
+    ['acct',u?tr('My account','حسابي'):(mode==='in'?tr('Log In','تسجيل الدخول'):tr('Sign Up','إنشاء حساب'))],
+    ['track',tr('Track order','تتبع الطلب')]
+  ].map(t=>`<button class="nb-tab ${tab==t[0]?'on':''}" data-t="${t[0]}">${t[1]}</button>`).join('');
+
+  if(tab=='track'){
+    $('#v').innerHTML=`<div class="nb-form-wrap nb-anim">
+      <span class="nb-kicker">ORDER SERVICES</span>
+      <h2>${tr('Track your order','تتبع طلبك')}</h2>
+      <p class="nb-muted">${tr('Enter your order number to check live shipping status and delivery steps.','أدخل رقم طلبك لمعرفة آخر تحديث لحالة الشحن والتوصيل.')}</p>
+      <form id="tf" class="nb-form">
+        <label for="tn">${tr('Order number','رقم الطلب')}</label>
+        <div class="nb-input-row">
+          <input class="f" id="tn" placeholder="NB-XXXXXX" autocomplete="off">
+          <button class="btn w">${tr('Track','تتبع')} <span>→</span></button>
+        </div>
+        <div id="tr" aria-live="polite"></div>
+      </form>
+    </div>`;
+    return;
+  }
+
+  if(!u){
+    const eyeIcon=showPw
+      ? `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`
+      : `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`;
+
+    $('#v').innerHTML=`<div class="nb-form-wrap nb-anim">
+      <div class="nb-mode-switch">
+        <button type="button" class="${mode=='in'?'on':''}" data-m="in">${tr('Log In','تسجيل الدخول')}</button>
+        <button type="button" class="${mode=='up'?'on':''}" data-m="up">${tr('Sign Up','إنشاء حساب')}</button>
+      </div>
+      <span class="nb-kicker">${mode=='in'?'WELCOME BACK':'JOIN THE MOVEMENT'}</span>
+      <h2>${mode=='in'?tr('Good to see you.','أهلاً بعودتك.'):tr('Create your account.','أنشئ حسابك الآن.')}</h2>
+      <p class="nb-muted">${mode=='in'?tr('Sign in to access your orders, wishlist and AI fitting room.','سجّل الدخول لمتابعة طلباتك ومفضلتك واستوديو التجربة الذكي.'):tr('Become a NUBIRA member in seconds and unlock exclusive drops.','انضم لنادي نوبيرا في ثوانٍ واستمتع بأحدث الإصدارات الحصرية.')}</p>
+
+      <div class="nb-social-row">
+        <button type="button" class="nb-social" data-social="Google">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.8-5.5 3.8-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 3.2 14.7 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12s4.4 9.8 9.8 9.8c5.7 0 9.4-4 9.4-9.6 0-.6-.1-1.1-.2-1.6H12z"/></svg>
+          <span>Google</span>
+        </button>
+        <button type="button" class="nb-social" data-social="Apple">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M17.05 20.28c-.98.95-2.05.88-3.08.4-1.09-.5-2.08-.48-3.24 0-1.44.62-2.2.44-3.06-.4C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
+          <span>Apple</span>
+        </button>
+      </div>
+      <div class="nb-divider"><span>${tr('OR WITH EMAIL','أو بالبريد الإلكتروني')}</span></div>
+
+      <form class="nb-form" id="af" novalidate>
+        ${mode=='up'?`<div class="nb-field"><label for="an">${tr('Full name','الاسم بالكامل')}</label><input class="f" id="an" placeholder="${tr('e.g. Omar Hassan','مثال: عمر حسن')}" autocomplete="name" required></div>`:''}
+        <div class="nb-field"><label for="ae">${tr('Email address','البريد الإلكتروني')}</label><input class="f" id="ae" type="email" placeholder="name@example.com" autocomplete="email" required></div>
+        <div class="nb-field">
+          <label for="ap">${tr('Password','كلمة المرور')}</label>
+          <div class="nb-pw-wrap">
+            <input class="f" id="ap" type="${showPw?'text':'password'}" placeholder="${tr('At least 6 characters','6 أحرف على الأقل')}" autocomplete="${mode=='in'?'current-password':'new-password'}" minlength="6" required>
+            <button type="button" class="nb-pw-eye" id="toggle-pw" aria-label="${tr('Toggle password visibility','إظهار أو إخفاء كلمة المرور')}">${eyeIcon}</button>
+          </div>
+          ${mode=='up'?`<div class="nb-pw-meter" id="pwm"><div class="nb-pw-bar"><i id="pwb"></i></div><span id="pwl"></span></div>`:''}
+        </div>
+        ${mode=='up'?`<div class="nb-field"><label for="ap2">${tr('Confirm password','تأكيد كلمة المرور')}</label><input class="f" id="ap2" type="${showPw?'text':'password'}" placeholder="${tr('Re-enter your password','أعد إدخال كلمة المرور')}" autocomplete="new-password" required></div>`:''}
+        ${mode=='in'?`<div class="nb-form-meta"><label class="nb-check"><input type="checkbox" id="rem" checked><span>${tr('Remember me','تذكرني')}</span></label><button type="button" class="nb-link" id="fp">${tr('Forgot password?','نسيت كلمة المرور؟')}</button></div>`:`<label class="nb-check" style="margin-top:4px"><input type="checkbox" id="terms" checked><span>${tr('I agree to NUBIRA Terms & Privacy Policy','أوافق على الشروط وسياسة الخصوصية لنوبيرا')}</span></label>`}
+        <div class="err-t nb-error" id="ae2" role="alert" aria-live="polite"></div>
+        <button class="btn w full nb-submit">${mode=='in'?tr('Log In to NUBIRA','دخول إلى نوبيرا'):tr('Create Free Account','إنشاء حساب مجاني')} <span>↗</span></button>
+      </form>
+      <p class="nb-switch-foot">${mode=='in'?tr('New to NUBIRA?','جديد في نوبيرا؟'):tr('Already have an account?','لديك حساب بالفعل؟')} <button type="button" class="nb-link" data-m="${mode=='in'?'up':'in'}">${mode=='in'?tr('Create an account','أنشئ حساباً جديداً'):tr('Log in instead','سجّل دخولك')}</button></p>
+      <div class="nb-security"><span>✦</span><p>${tr('Demo local auth: accounts are hashed with SHA-256 and saved in your browser. Connect Supabase/Firebase before commercial launch.','مصادقة تجريبية محلية: تُشفّر كلمات المرور بـ SHA-256 وتُحفظ في متصفحك فقط.')}</p></div>
+    </div>`;
+    return;
+  }
+
+  const my=orders.get().filter(o=>o.email==u.email);
+  const initials=(u.name||'N').trim().split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
+  $('#v').innerHTML=`<div class="nb-form-wrap nb-profile nb-anim">
+    <span class="nb-kicker">NUBIRA MEMBER DASHBOARD</span>
+    <div class="nb-member-card">
+      <div class="nb-member-av">${initials}</div>
+      <div class="nb-member-info">
+        <h2>${tr('Welcome back','أهلاً بعودتك')}, ${u.name.replace(/</g,'')}</h2>
+        <p>${u.email}</p>
+        <span class="nb-member-tag">✦ ${tr('Active Member','عضو نشط')}</span>
+      </div>
+      <button class="btn o sm" id="lo">${tr('Sign out','تسجيل الخروج')}</button>
+    </div>
+    <div class="nb-stats-row">
+      <div class="nb-stat"><b>${my.length}</b><span>${tr('Orders','الطلبات')}</span></div>
+      <div class="nb-stat"><b>${wl.get().length}</b><span>${tr('Wishlist','المفضلة')}</span></div>
+      <div class="nb-stat"><b>${cart.count()}</b><span>${tr('In Cart','في السلة')}</span></div>
+    </div>
+    <div class="nb-quick-links">
+      <a class="btn w sm" href="try-on.html">✨ ${tr('Open AI Try-On','افتح التجربة بالذكاء')}</a>
+      <a class="btn o sm" href="shop.html">${tr('Browse Shop','تصفح المتجر')}</a>
+      <a class="btn o sm" href="cart.html">${tr('View Cart','عرض السلة')}</a>
+    </div>
+    <div class="nb-order-heading"><h3>${tr('Order history','سجل الطلبات')}</h3><span>${my.length} ${tr('orders','طلبات')}</span></div>
+    ${my.length?my.map(o=>`<div class="panel nb-order"><div class="row" style="justify-content:space-between"><b>${o.id}</b><span>${money(o.total)}</span></div><small class="nb-muted">${new Date(o.ts).toLocaleString(NB.lang==='ar'?'ar':'en')} · ${o.items.reduce((a,i)=>a+i.qty,0)} ${tr('items','قطع')}</small>${tl(o)}</div>`).join(''):`<div class="empty nb-empty"><span>✦</span><h4>${tr('Your next favourite is waiting.','قطعتك المفضلة القادمة بانتظارك.')}</h4><p>${tr('You have no orders yet. Explore the collection and find your next look.','لا توجد طلبات حتى الآن. اكتشف المجموعة واختر إطلالتك القادمة.')}</p><a class="btn w" href="shop.html">${tr('Explore collection','اكتشف المجموعة')}</a></div>`}
+  </div>`;
+}
+
+draw();
+
+$('#tb').onclick=e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;draw()}};
+
+$('#v').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.m){mode=b.dataset.m;const u=new URL(location.href);u.searchParams.set('mode',mode);history.replaceState(null,'',u);draw();return}
+  if(b.id==='toggle-pw'){showPw=!showPw;const p=$('#ap'),p2=$('#ap2');const v1=p?p.value:'',v2=p2?p2.value:'';const em=$('#ae')?.value||'',nm=$('#an')?.value||'';draw();if($('#ae'))$('#ae').value=em;if($('#an'))$('#an').value=nm;if($('#ap'))$('#ap').value=v1;if($('#ap2'))$('#ap2').value=v2;return}
+  if(b.id==='fp'){NB.toast(tr('Password reset requires a connected backend (e.g. Supabase Auth).','استعادة كلمة المرور تحتاج ربط خادم مصادقة.'));return}
+  if(b.dataset.social){NB.toast(tr(`${b.dataset.social} Sign-In requires OAuth setup before launch. Use email below for demo.`,`الدخول عبر ${b.dataset.social} يحتاج إعداد OAuth. استخدم البريد للتجربة الآن.`));return}
+  if(b.id==='lo'){auth.logout();NB.toast(tr('Signed out','تم تسجيل الخروج'));setTimeout(()=>location.reload(),300)}
+});
+
+$('#v').addEventListener('input',e=>{
+  if(e.target.id==='ap'&&mode==='up'){
+    const r=pwStrength(e.target.value),bar=$('#pwb'),lbl=$('#pwl');
+    if(bar){bar.style.width=r.score+'%';bar.className=r.cls}
+    if(lbl){lbl.textContent=r.label;lbl.className=r.cls}
+  }
+});
+
+$('#v').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(e.target.id=='tf'){
+    const o=orders.get().find(x=>x.id==$('#tn').value.trim().toUpperCase());
+    $('#tr').innerHTML=o?`<h4 class="nb-track-result">${o.id}</h4>${tl(o)}`:`<p class="nb-error">${tr('Order not found on this device. Check the number.','الطلب غير موجود على هذا الجهاز. تحقق من الرقم.')}</p>`;
+    return;
+  }
+  const em=$('#ae').value.trim(),pw=$('#ap').value,er=$('#ae2');
+  er.textContent='';er.style.display='block';
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)||pw.length<6||(mode=='up'&&!$('#an').value.trim())){
+    er.textContent=tr('Enter a valid email, a password of 6+ characters'+(mode=='up'?' and your name':''),'أدخل بريداً صحيحاً وكلمة مرور 6 أحرف+'+(mode=='up'?' واسمك':''));
+    return;
+  }
+  if(mode==='up'){
+    const p2=$('#ap2')?.value||'';
+    if(pw!==p2){er.textContent=tr('Passwords do not match.','كلمتا المرور غير متطابقتين.');return}
+    if(!$('#terms')?.checked){er.textContent=tr('Please accept the Terms & Privacy Policy.','يرجى الموافقة على الشروط وسياسة الخصوصية.');return}
+  }
+  try{
+    mode=='up'?await auth.register($('#an').value.trim(),em,pw):await auth.login(em,pw);
+    NB.toast(tr('Welcome to NUBIRA ✨','أهلاً بك في نوبيرا ✨'));
+    setTimeout(()=>location.reload(),350);
+  }catch(x){er.textContent=x.message}
+});
+</script></body></html>

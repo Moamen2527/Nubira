@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Luxury Streetwear + AI Fashion | NUBIRA</title><meta name="description" content="NUBIRA — luxury streetwear with AI try-on, size finder, outfit builder and a fashion assistant. Wear the future.">
+<meta property="og:title" content="Luxury Streetwear + AI Fashion | NUBIRA"><meta property="og:description" content="NUBIRA — luxury streetwear with AI try-on, size finder, outfit builder and a fashion assistant. Wear the future."><meta property="og:type" content="website"><meta property="og:image" content="img/hero-home.jpg"><meta name="theme-color" content="#0b0b0c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Ctext x='16' y='23' font-size='20' font-weight='900' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3EN%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@1,800;1,900&family=Cairo:wght@400;600;700;900&family=Inter:wght@400;500;600;700&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script>try{var l=JSON.parse(localStorage.getItem('nb_lang'));if(l==='ar'){document.documentElement.dir='rtl';document.documentElement.lang='ar'}}catch(e){}</script></head>
+<body data-page="home">
+<main>
+<section class="hero" id="hero"><div class="bgimg" id="hbg"></div><div class="wrap in">
+<div class="kick" data-ar="ستريت وير فاخر">LUXURY STREETWEAR</div><h1 class="sil" id="ht"></h1><p class="lead" id="hl"></p>
+<div class="cta"><a class="btn w" href="shop.html"><span data-ar="تسوق الآن">SHOP NOW</span> <span class="arr">→</span></a><a class="btn o" href="try-on.html">👕 <span data-ar="جرّبها عليك">TRY IT ON</span></a></div>
+<div class="dots" id="hd"></div></div></section>
+<div class="wrap" style="margin-top:18px"><div class="feat4">
+<a class="fc" href="try-on.html"><img src="img/tryon-phone.jpg" alt=""><div><b data-ar="التجربة الافتراضية">AI Try-On</b><small data-ar="شاهد المقاس عليك">See how it fits on you</small></div></a>
+<a class="fc" href="size-finder.html"><img src="img/tape.jpg" alt=""><div><b data-ar="باحث المقاس الذكي">Smart Size Finder</b><small data-ar="اعثر على مقاسك المثالي">Find your perfect size</small></div></a>
+<a class="fc" href="outfit.html"><img src="img/outfit.jpg" alt=""><div><b data-ar="كوّن إطلالتك">Build Your Outfit</b><small data-ar="أكمل الإطلالة">Complete the look</small></div></a>
+<a class="fc" href="assistant.html"><img src="img/bot2.jpg" alt=""><div><b data-ar="مساعد نوبيرا">NUBIRA Assistant</b><small data-ar="مرشدك الشخصي للموضة">Your personal fashion guide</small></div></a></div></div>
+<section class="s"><div class="wrap"><div class="sh"><h2 data-ar="وصل حديثاً">New Arrivals</h2><a class="more" href="shop.html" data-ar="عرض كل المنتجات ←">View All Products →</a></div><div class="grid" id="na"></div></div></section>
+<section class="s" style="padding-top:0"><div class="wrap"><div class="sh"><h2 data-ar="كولكشن مميزة">Featured Collections</h2><a class="more" href="collections.html" data-ar="كل الكولكشن ←">All Collections →</a></div><div class="colgrid" id="fc"></div></div></section>
+<section class="s" style="padding-top:0"><div class="wrap"><div class="panel split" style="padding:36px;background:linear-gradient(90deg,#000,#16161a)"><div><div class="logo" style="font-size:54px">NUBIRA</div><small style="letter-spacing:.35em;color:var(--mut)">AI FASHION EXPERIENCE</small></div><div><h3 style="font-size:30px;margin-bottom:10px" data-ar="ادخل مستقبل الأناقة الذكية">Step into a smarter, stylish future.</h3><p style="color:var(--sil);margin-bottom:18px" data-ar="اكتشف أحدث الكولكشن وجرّب قوة الذكاء الاصطناعي.">Explore the latest collections and experience the power of AI.</p><a class="btn w" href="ai-features.html"><span data-ar="اكتشف ميزات الذكاء">Explore AI Features</span> <span class="arr">→</span></a></div></div></div></section>
+</main>
+<script src="js/config.js"></script><script src="js/app.js"></script>
+<script>
+const {$,tr,PRODUCTS,COLLS,cn,ct,lang}=NB;
+const S=[{i:'hero-home.jpg',t:['DEFINE YOUR','OWN STYLE.'],a:'عرّف ستايلك الخاص.',l:['Discover the new collection with the power of AI.','اكتشف الكولكشن الجديد بقوة الذكاء الاصطناعي.']},
+{i:'hero-col.jpg',t:['NEW SEASON','NEW RULES.'],a:'موسم جديد. قواعد جديدة.',l:['Curated styles for every mood.','ستايلات مختارة لكل مزاج.']},
+{i:'hero-ai.jpg',t:['SMARTER SHOPPING','A STYLISH YOU.'],a:'تسوّق أذكى. أنت أكثر أناقة.',l:['Try on, size up and build outfits with NUBIRA AI.','جرّب وحدّد مقاسك وكوّن إطلالاتك مع ذكاء نوبيرا.']}];
+let n=0,timer;function show(i){n=(i+S.length)%S.length;const s=S[n];$('#hbg').style.backgroundImage=`url(img/${s.i})`;
+$('#ht').innerHTML=lang==='ar'?s.a:s.t.join('<br>');$('#hl').textContent=tr(s.l[0],s.l[1]);
+$('#hd').innerHTML=S.map((_,k)=>k==n?`<b>0${k+1}</b>`:`<button data-k="${k}">0${k+1}</button>`).join('')+'<button data-k="p">‹</button><button data-k="n">›</button>';}
+$('#hd').onclick=e=>{const k=e.target.dataset.k;if(!k)return;clearInterval(timer);show(k=='p'?n-1:k=='n'?n+1:+k)};
+show(0);timer=setInterval(()=>show(n+1),7000);
+$('#na').innerHTML=NB.skeleton(4);setTimeout(()=>{$('#na').innerHTML=PRODUCTS.filter(p=>p.badge=='new').slice(0,4).map(NB.card).join('')},350);
+$('#fc').innerHTML=COLLS.slice(0,3).map(c=>`<a class="col" href="collection.html?c=${c.id}"><img loading="lazy" src="img/${c.img}" alt=""><div class="tx"><div><h3>${cn(c)}</h3><p>${ct(c)}</p></div><span class="circ">${lang==='ar'?'←':'→'}</span></div></a>`).join('');
+</script></body></html>

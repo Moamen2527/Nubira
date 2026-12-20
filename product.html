@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Product | NUBIRA</title><meta name="description" content="NUBIRA product details — choose size and colour, then complete the look.">
+<meta property="og:title" content="Product | NUBIRA"><meta property="og:description" content="NUBIRA product details — choose size and colour, then complete the look."><meta property="og:type" content="website"><meta property="og:image" content="img/hero-home.jpg"><meta name="theme-color" content="#0b0b0c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Ctext x='16' y='23' font-size='20' font-weight='900' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3EN%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@1,800;1,900&family=Cairo:wght@400;600;700;900&family=Inter:wght@400;500;600;700&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script>try{var l=JSON.parse(localStorage.getItem('nb_lang'));if(l==='ar'){document.documentElement.dir='rtl';document.documentElement.lang='ar'}}catch(e){}</script></head>
+<body data-page="shop">
+<main>
+<div class="wrap" id="pd"></div><div class="wrap"><section class="s"><div class="sh"><h2 data-ar="قد يعجبك أيضاً">You may also like</h2></div><div class="grid" id="rel"></div></section></div>
+</main>
+<script src="js/config.js"></script><script src="js/app.js"></script>
+<script>
+const {$,$$,tr,byId,pn,ps,pd,money,catn,COLORS,lang}=NB;const p=byId(NB.q('id'))||NB.PRODUCTS[0];document.title=pn(p)+' | NUBIRA';
+let size=null,color=p.colors[0],qty=1;const b={new:['New','جديد'],best:['Best Seller','الأكثر مبيعاً'],lim:['Limited','محدود']}[p.badge];
+function draw(){$('#pd').innerHTML=`<div class="crumb" style="padding-top:26px"><a href="shop.html">${tr('Shop','المتجر')}</a> › <a href="shop.html?cat=${p.cat}">${catn(p.cat)}</a> › ${pn(p)}</div><div class="pd" style="padding-top:10px"><div class="gal"><img src="${NB.productImage(p)}" onerror="this.onerror=null;this.src='img/${p.img}'" alt="${pn(p)}"></div><div>
+<span class="off">${tr(b[0],b[1])}</span><h1>${pn(p)}</h1><div style="color:var(--mut)">${ps(p)} • ${p.fit}</div><div class="pr" style="margin:14px 0"><b style="font-size:32px">${money(p.price)}</b>${p.old?`<s>${money(p.old)}</s><span class="off">-${NB.disc(p)}%</span>`:''}</div><p style="color:var(--sil)">${pd(p)}</p>
+<div class="opt"><h4>${tr('Color','اللون')}: ${COLORS[color][lang==='ar'?2:1]}</h4><div class="row">${p.colors.map(c=>`<button class="sw ${c==color?'on':''}" data-c="${c}" style="background:${COLORS[c][0]}" aria-label="${COLORS[c][1]}"></button>`).join('')}</div></div>
+<div class="opt"><h4>${tr('Size','المقاس')} — <a href="size-finder.html?p=${p.id}" style="text-decoration:underline">${tr('Find my size','اعرف مقاسي')}</a></h4><div class="row" id="sz">${p.sizes.map(s=>`<button class="pill lg ${s==size?'on':''}" data-s="${s}">${s}</button>`).join('')}</div></div>
+<div class="row"><div class="qty"><button data-q="-1" aria-label="-">−</button><span>${qty}</span><button data-q="1" aria-label="+">+</button></div><button class="btn w" style="flex:1" id="add">${tr('Add to Cart','أضف للسلة')}</button><button class="ic wl2 ${NB.wl.has(p.id)?'on':''}" id="w" style="border:1px solid var(--line);width:48px;height:48px;color:${NB.wl.has(p.id)?'#ff5d73':'#fff'}" aria-label="Wishlist">${NB.IC.heart}</button></div>
+<a class="btn look full" href="outfit.html?start=${p.id}">✨ ${tr('COMPLETE THE LOOK','أكمل الإطلالة')}</a><a class="btn o full sm" style="margin-top:10px" href="try-on.html?p=${p.id}">${tr('Try it on with AI','جرّبها بالذكاء الاصطناعي')}</a></div></div>`}
+draw();$('#pd').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.s){size=t.dataset.s;draw()}if(t.dataset.c){color=t.dataset.c;draw()}
+if(t.dataset.q){qty=Math.max(1,Math.min(10,qty+ +t.dataset.q));draw()}if(t.id=='w'){NB.wl.toggle(p.id);draw()}
+if(t.id=='add'){if(!size){NB.toast(tr('Please select a size','من فضلك اختر المقاس'),1);$('#sz').scrollIntoView({block:'center'});return}NB.cart.add(p.id,size,color,qty);NB.toast(tr('Added to cart','تمت الإضافة للسلة'))}});
+$('#rel').innerHTML=NB.PRODUCTS.filter(x=>x.id!=p.id&&(x.cat==p.cat||x.coll.some(c=>p.coll.includes(c)))).slice(0,4).map(NB.card).join('');
+const ld=document.createElement('script');ld.type='application/ld+json';ld.textContent=JSON.stringify({'@context':'https://schema.org','@type':'Product',name:p.en,description:p.de,image:'img/'+p.img,brand:{'@type':'Brand',name:'NUBIRA'},offers:{'@type':'Offer',priceCurrency:'USD',price:p.price,availability:'https://schema.org/InStock'}});document.head.append(ld);
+</script></body></html>
